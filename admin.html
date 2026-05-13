@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel — TON Games</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#000;--s:#0a0a0a;--card:#0f0f0f;--b:#1a1a1a;--b2:#222;--ton:#3e9fe8;--t2:#555;--purple:#a855f7;--green:#22c55e;--red:#ef4444;--gold:#e3b341;--orange:#f97316}
+body{background:var(--bg);color:#fff;font-family:'Syne',sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1rem}
+
+/* LOGIN */
+.login-box{background:var(--card);border:1px solid var(--b2);border-radius:14px;padding:2rem;width:100%;max-width:320px;text-align:center}
+.login-logo{font-size:2rem;margin-bottom:.5rem}
+.login-box h2{font-size:1rem;font-weight:800;margin-bottom:.3rem}
+.login-box p{font-size:.72rem;color:var(--t2);margin-bottom:1.5rem}
+.pw-inp{width:100%;background:var(--s);border:1px solid var(--b2);color:#fff;padding:10px 14px;border-radius:8px;font-family:'Space Mono',monospace;font-size:.85rem;outline:none;margin-bottom:.8rem;text-align:center;letter-spacing:.15em}
+.pw-inp:focus{border-color:var(--ton)}
+.login-btn{width:100%;background:var(--ton);color:#fff;border:none;padding:11px;border-radius:8px;font-family:'Syne',sans-serif;font-weight:800;font-size:.88rem;cursor:pointer;transition:background .15s}
+.login-btn:hover{background:#2d8fd6}
+.err{font-size:.7rem;color:var(--red);margin-top:.5rem;min-height:16px}
+
+/* ADMIN */
+.admin{display:none;width:100%;max-width:760px}
+.admin-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.2rem;flex-wrap:wrap;gap:.5rem}
+.admin-hdr h1{font-size:1rem;font-weight:800;display:flex;align-items:center;gap:7px}
+.hdr-btns{display:flex;gap:6px}
+.icon-btn{background:transparent;border:1px solid var(--b2);color:var(--t2);padding:5px 12px;border-radius:6px;font-family:'Syne',sans-serif;font-size:.7rem;cursor:pointer;transition:all .15s}
+.icon-btn:hover{border-color:var(--ton);color:var(--ton)}
+.logout:hover{border-color:var(--red)!important;color:var(--red)!important}
+
+/* STATS BAR */
+.stats-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:1rem}
+.stat-card{background:var(--card);border:1px solid var(--b);border-radius:10px;padding:.9rem;text-align:center}
+.stat-val{font-family:'Space Mono',monospace;font-size:1.1rem;font-weight:700;margin-bottom:2px}
+.stat-lbl{font-size:.58rem;color:var(--t2);text-transform:uppercase;letter-spacing:.05em}
+
+/* SECTIONS */
+.sec{background:var(--card);border:1px solid var(--b);border-radius:12px;padding:1.2rem;margin-bottom:1rem}
+.sec-t{font-size:.82rem;font-weight:800;margin-bottom:.9rem;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.badge{font-size:.58rem;padding:2px 8px;border-radius:4px;font-weight:700}
+.badge-blue{background:rgba(62,159,232,.12);border:1px solid rgba(62,159,232,.2);color:var(--ton)}
+.badge-green{background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.2);color:var(--green)}
+.badge-purple{background:rgba(168,85,247,.1);border:1px solid rgba(168,85,247,.2);color:var(--purple)}
+.badge-orange{background:rgba(249,115,22,.1);border:1px solid rgba(249,115,22,.2);color:var(--orange)}
+
+/* DEPOSITS */
+.dep-tabs{display:flex;gap:5px;margin-bottom:.9rem}
+.dep-tab{flex:1;padding:7px;border-radius:7px;border:1px solid var(--b2);background:var(--s);color:var(--t2);font-family:'Syne',sans-serif;font-weight:700;font-size:.7rem;cursor:pointer;text-align:center;transition:all .15s}
+.dep-tab.active{border-color:var(--green);color:var(--green);background:rgba(34,197,94,.07)}
+.pending-list{display:flex;flex-direction:column;gap:6px;margin-bottom:.8rem;max-height:260px;overflow-y:auto}
+.dep-row{background:var(--s);border:1px solid var(--b2);border-radius:9px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.dep-row.approved{border-color:rgba(34,197,94,.25);background:rgba(34,197,94,.04)}
+.dep-row.rejected{border-color:rgba(239,68,68,.2);opacity:.5}
+.dep-info{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+.dep-addr{font-family:'Space Mono',monospace;font-size:.6rem;color:var(--ton);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dep-meta{font-size:.58rem;color:var(--t2)}
+.dep-amt{font-family:'Space Mono',monospace;font-size:.85rem;font-weight:700;color:var(--green);white-space:nowrap}
+.dep-btns{display:flex;gap:5px;flex-shrink:0}
+.db{padding:5px 11px;border:none;border-radius:5px;font-family:'Syne',sans-serif;font-weight:700;font-size:.65rem;cursor:pointer;transition:all .15s}
+.db-ok{background:var(--green);color:#000}.db-ok:hover{background:#16a34a}
+.db-no{background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.3);color:var(--red)}.db-no:hover{background:rgba(239,68,68,.25)}
+.dep-status-badge{font-size:.58rem;padding:2px 8px;border-radius:4px;font-weight:700}
+.dep-status-badge.approved{background:rgba(34,197,94,.15);color:var(--green)}
+.dep-status-badge.rejected{background:rgba(239,68,68,.15);color:var(--red)}
+
+/* ADD BALANCE MANUAL */
+.manual-add{display:flex;gap:6px;align-items:flex-end;flex-wrap:wrap}
+.field{display:flex;flex-direction:column;gap:4px;flex:1;min-width:120px}
+.field label{font-size:.58rem;color:var(--t2);text-transform:uppercase;letter-spacing:.05em}
+.field input{background:var(--s);border:1px solid var(--b2);color:#fff;padding:8px 10px;border-radius:6px;font-family:'Space Mono',monospace;font-size:.78rem;outline:none;width:100%}
+.field input:focus{border-color:var(--green)}
+.add-btn{background:var(--green);color:#000;border:none;padding:8px 16px;border-radius:6px;font-family:'Syne',sans-serif;font-weight:800;font-size:.75rem;cursor:pointer;white-space:nowrap;height:36px}
+.add-btn:hover{background:#16a34a}
+
+/* PLAYERS LIST */
+.players-list{display:flex;flex-direction:column;gap:6px;margin-bottom:.8rem;max-height:220px;overflow-y:auto}
+.player-row{display:flex;align-items:center;justify-content:space-between;background:var(--s);border:1px solid var(--b2);border-radius:8px;padding:8px 12px;gap:8px;flex-wrap:wrap;transition:border-color .15s}
+.player-row:hover{border-color:#333}
+.player-addr{font-family:'Space Mono',monospace;font-size:.6rem;color:var(--ton)}
+.player-bal{font-family:'Space Mono',monospace;font-size:.82rem;font-weight:700}
+.bal-inp{width:68px;background:var(--bg);border:1px solid var(--b2);color:#fff;padding:4px 7px;border-radius:5px;font-family:'Space Mono',monospace;font-size:.72rem;outline:none}
+.bal-inp:focus{border-color:var(--green)}
+.pb{padding:5px 11px;border:none;border-radius:5px;font-family:'Syne',sans-serif;font-weight:700;font-size:.65rem;cursor:pointer;transition:all .15s}
+.pb-add{background:var(--green);color:#000}.pb-add:hover{background:#16a34a}
+.pb-rem{background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.3);color:var(--red)}.pb-rem:hover{background:rgba(239,68,68,.25)}
+
+/* ROULETTE */
+.rl-nums{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:.8rem}
+.rn{padding:6px 2px;border-radius:5px;border:1.5px solid transparent;font-family:'Space Mono',monospace;font-size:.65rem;font-weight:700;cursor:pointer;text-align:center;transition:all .15s;color:#fff}
+.rn:hover{transform:scale(1.05)}
+.rn.active{border-color:#fff;box-shadow:0 0 8px rgba(255,255,255,.2);transform:scale(1.1)}
+.rn-preview{background:var(--s);border:1px solid var(--b2);border-radius:8px;padding:.8rem;display:flex;align-items:center;justify-content:space-between;margin-bottom:.8rem;flex-wrap:wrap;gap:.5rem}
+.rn-num{font-family:'Space Mono',monospace;font-size:1.4rem;font-weight:700}
+.btns-row{display:flex;gap:7px}
+.ctrl-btn{padding:8px 16px;border:none;border-radius:6px;font-family:'Syne',sans-serif;font-weight:800;font-size:.75rem;cursor:pointer;transition:all .15s}
+.btn-apply{background:var(--purple);color:#fff}.btn-apply:hover{background:#9333ea}
+.btn-rand{background:var(--s);border:1px solid var(--b2);color:var(--t2)}.btn-rand:hover{color:#fff;border-color:#444}
+
+/* CRASH */
+.crash-opts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:.8rem}
+.co{background:var(--s);border:1px solid var(--b2);border-radius:7px;padding:.8rem;cursor:pointer;text-align:center;transition:all .15s}
+.co:hover{border-color:#333}
+.co.active{border-color:var(--purple);background:rgba(168,85,247,.08)}
+.co-l{font-size:.72rem;font-weight:700;margin-bottom:.2rem}
+.co-r{font-size:.6rem;color:var(--t2)}
+.ci{display:flex;gap:6px;margin-bottom:.8rem}
+.ci input{flex:1;background:var(--s);border:1px solid var(--b2);color:#fff;padding:7px 10px;border-radius:6px;font-family:'Space Mono',monospace;font-size:.78rem;outline:none}
+.ci input:focus{border-color:var(--purple)}
+
+/* STATUS */
+.status{font-size:.7rem;padding:7px 11px;border-radius:6px;margin-top:.5rem;display:none;font-weight:700}
+.status.ok{color:var(--green);background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.2)}
+.status.err{color:var(--red);background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2)}
+
+/* TOAST */
+.toast{position:fixed;bottom:1.2rem;left:50%;transform:translateX(-50%) translateY(8px);background:#111;border:1px solid #222;color:#fff;padding:7px 16px;border-radius:7px;font-size:.72rem;font-weight:700;opacity:0;z-index:999;transition:all .2s;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* EMPTY */
+.empty{font-size:.72rem;color:var(--t2);text-align:center;padding:1.2rem}
+
+@media(max-width:500px){
+  .stats-bar{grid-template-columns:1fr 1fr}
+  .crash-opts{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login-box" id="login">
+  <div class="login-logo">⚙️</div>
+  <h2>Admin Panel</h2>
+  <p>TON Games Dashboard</p>
+  <input class="pw-inp" type="password" id="pw" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+  <button class="login-btn" onclick="doLogin()">دخول</button>
+  <div class="err" id="err"></div>
+</div>
+
+<!-- ADMIN -->
+<div class="admin" id="admin">
+  <div class="admin-hdr">
+    <h1>⚙️ TON Games — Admin</h1>
+    <div class="hdr-btns">
+      <button class="icon-btn" onclick="loadAll()">↻ تحديث</button>
+      <button class="icon-btn logout" onclick="doLogout()">خروج</button>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-bar">
+    <div class="stat-card">
+      <div class="stat-val" id="stat-players" style="color:var(--ton)">--</div>
+      <div class="stat-lbl">لاعبين</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" id="stat-pending" style="color:var(--orange)">--</div>
+      <div class="stat-lbl">إيداعات معلقة</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" id="stat-total" style="color:var(--green)">--</div>
+      <div class="stat-lbl">إجمالي TON</div>
+    </div>
+  </div>
+
+  <!-- DEPOSITS -->
+  <div class="sec">
+    <div class="sec-t">💰 إيداعات اللاعبين <span class="badge badge-orange">يحتاج موافقة</span></div>
+
+    <!-- إضافة يدوية -->
+    <div style="background:rgba(34,197,94,.04);border:1px solid rgba(34,197,94,.15);border-radius:9px;padding:.9rem;margin-bottom:.9rem">
+      <div style="font-size:.68rem;color:var(--green);font-weight:700;margin-bottom:.6rem">➕ إضافة TON يدوياً للاعب</div>
+      <div class="manual-add">
+        <div class="field">
+          <label>عنوان اللاعب</label>
+          <input type="text" id="dep-addr-inp" placeholder="UQ...">
+        </div>
+        <div class="field" style="max-width:100px">
+          <label>المبلغ TON</label>
+          <input type="number" id="dep-amt-inp" placeholder="10" min="0.1" step="0.1">
+        </div>
+        <button class="add-btn" onclick="manualDeposit()">✅ أضف</button>
+      </div>
+      <div class="status ok" id="dep-manual-status"></div>
+    </div>
+
+    <!-- قائمة الإيداعات -->
+    <div class="dep-tabs">
+      <div class="dep-tab active" id="tab-pending" onclick="switchDepTab('pending')">⏳ معلقة</div>
+      <div class="dep-tab" id="tab-approved" onclick="switchDepTab('approved')">✅ موافق عليها</div>
+      <div class="dep-tab" id="tab-all" onclick="switchDepTab('all')">📋 الكل</div>
+    </div>
+    <div class="pending-list" id="dep-list">
+      <div class="empty">Loading...</div>
+    </div>
+    <div class="status ok" id="dep-status"></div>
+  </div>
+
+  <!-- PLAYERS -->
+  <div class="sec">
+    <div class="sec-t">👥 اللاعبين <span class="badge badge-blue" id="player-count">0</span></div>
+    <div class="players-list" id="players-list">
+      <div class="empty">Loading...</div>
+    </div>
+    <div style="font-size:.65rem;color:var(--t2)">اضغط + أو - لتعديل رصيد أي لاعب</div>
+    <div class="status ok" id="bal-status"></div>
+  </div>
+
+  <!-- ROULETTE -->
+  <div class="sec">
+    <div class="sec-t">🎰 التحكم بالروليت <span class="badge badge-purple">النتيجة القادمة</span></div>
+    <div class="rn-preview">
+      <div>
+        <div style="font-size:.58rem;color:var(--t2);margin-bottom:4px">الرقم المختار</div>
+        <div class="rn-num" id="rp-num" style="color:var(--t2)">--</div>
+      </div>
+      <div id="rp-color" style="font-size:.75rem;font-weight:700;padding:5px 14px;border-radius:6px;background:var(--s)">--</div>
+      <div class="btns-row">
+        <button class="ctrl-btn btn-rand" onclick="pickRandom()">🎲 عشوائي</button>
+        <button class="ctrl-btn btn-apply" onclick="applyRL()">✅ تطبيق</button>
+      </div>
+    </div>
+    <div class="rl-nums" id="rl-nums"></div>
+    <div class="status ok" id="rl-status"></div>
+  </div>
+
+  <!-- CRASH -->
+  <div class="sec">
+    <div class="sec-t">🚀 التحكم بـ Crash <span class="badge badge-blue">اللعبة القادمة</span></div>
+    <div class="crash-opts">
+      <div class="co" id="co-0" onclick="setCrash('explode')">
+        <div class="co-l" style="color:var(--red)">💥 ينفجر فوراً</div>
+        <div class="co-r">أقل من 1.05x</div>
+      </div>
+      <div class="co" id="co-1" onclick="setCrash('low')">
+        <div class="co-l" style="color:var(--red)">📉 انهيار مبكر</div>
+        <div class="co-r">1.05x - 2x</div>
+      </div>
+      <div class="co" id="co-2" onclick="setCrash('med')">
+        <div class="co-l" style="color:var(--gold)">📊 متوسط</div>
+        <div class="co-r">2x - 10x</div>
+      </div>
+      <div class="co" id="co-3" onclick="setCrash('high')">
+        <div class="co-l" style="color:var(--green)">📈 مرتفع</div>
+        <div class="co-r">10x - 216x</div>
+      </div>
+    </div>
+    <div style="font-size:.68rem;color:var(--t2);margin-bottom:.5rem">أو حدد نقطة انهيار دقيقة:</div>
+    <div class="ci">
+      <input type="number" id="crash-val" placeholder="مثال: 5.5" min="0.5" max="216" step="0.1">
+      <button class="ctrl-btn btn-apply" onclick="applyCrash()">✅ تطبيق</button>
+    </div>
+    <div class="status ok" id="crash-status"></div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var SUPABASE_URL = 'https://gjwgxuxbkadsnwmoxdjj.supabase.co';
+var SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imdqd2d4dXhia2Fkc253bW94ZGpqIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc3ODQyMDM4NywiZXhwIjoyMDkzOTk2Mzg3fQ.zch_p_NCEeiykZb2_TykAJCIQviumBA2gdVvdIs-tcs';
+var PASS = 'admin2025';
+var selectedRL = -1;
+var currentDepTab = 'pending';
+var allDeposits = [];
+
+async function sbFetch(path, method, body){
+  try {
+    var opts={method:method||'GET',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json','Prefer':'return=representation'}};
+    if(body)opts.body=JSON.stringify(body);
+    var r=await fetch(SUPABASE_URL+'/rest/v1/'+path,opts);
+    var txt=await r.text();
+    if(!txt||txt==='null')return [];
+    return JSON.parse(txt);
+  } catch(e){ console.error(e); return []; }
+}
+
+// ── AUTH ──
+function doLogin(){
+  var p=document.getElementById('pw').value;
+  if(p===PASS){
+    document.getElementById('login').style.display='none';
+    document.getElementById('admin').style.display='block';
+    initAdmin();
+  } else {
+    document.getElementById('err').textContent='كلمة المرور خاطئة!';
+    document.getElementById('pw').value='';
+  }
+}
+function doLogout(){
+  document.getElementById('login').style.display='flex';
+  document.getElementById('admin').style.display='none';
+  document.getElementById('pw').value='';
+}
+
+async function initAdmin(){ buildRLNums(); await loadAll(); }
+async function loadAll(){ await Promise.all([loadPlayers(), loadDeposits()]); }
+
+// ── DEPOSITS ──
+async function loadDeposits(){
+  // جلب الإيداعات من جدول deposits إذا موجود، وإلا نعرض فارغ
+  var data = await sbFetch('deposits?select=*&order=created_at.desc');
+  if(!Array.isArray(data)) data=[];
+  allDeposits = data;
+  renderDeposits();
+  updateStats();
+}
+
+function renderDeposits(){
+  var list = allDeposits;
+  if(currentDepTab==='pending') list=allDeposits.filter(function(d){return d.status==='pending';});
+  else if(currentDepTab==='approved') list=allDeposits.filter(function(d){return d.status==='approved';});
+
+  var el=document.getElementById('dep-list');
+  if(!list.length){el.innerHTML='<div class="empty">لا توجد إيداعات</div>';return;}
+
+  el.innerHTML=list.map(function(d){
+    var short=d.player_addr?d.player_addr.slice(0,8)+'...'+d.player_addr.slice(-4):'--';
+    var date=d.created_at?new Date(d.created_at).toLocaleString('ar'):'--';
+    var btns='';
+    if(d.status==='pending'){
+      btns='<div class="dep-btns">'+
+        '<button class="db db-ok" onclick="approveDeposit(\''+d.id+'\',\''+d.player_addr+'\','+d.amount+')">✅ موافقة</button>'+
+        '<button class="db db-no" onclick="rejectDeposit(\''+d.id+'\')">❌ رفض</button>'+
+      '</div>';
+    } else {
+      btns='<span class="dep-status-badge '+d.status+'">'+(d.status==='approved'?'✅ موافق':'❌ مرفوض')+'</span>';
+    }
+    return '<div class="dep-row '+(d.status!=='pending'?d.status:'')+'">'+
+      '<div class="dep-info">'+
+        '<div class="dep-addr">'+short+'</div>'+
+        '<div class="dep-meta">'+date+'</div>'+
+      '</div>'+
+      '<div class="dep-amt">+'+parseFloat(d.amount||0).toFixed(2)+' TON</div>'+
+      btns+
+    '</div>';
+  }).join('');
+}
+
+function switchDepTab(tab){
+  currentDepTab=tab;
+  ['pending','approved','all'].forEach(function(t){
+    document.getElementById('tab-'+t).classList.toggle('active',t===tab);
+  });
+  renderDeposits();
+}
+
+async function approveDeposit(depId, addr, amount){
+  // أضف الرصيد للاعب
+  var data=await sbFetch('players?id=eq.'+encodeURIComponent(addr)+'&select=balance');
+  var cur=data&&data.length?parseFloat(data[0].balance)||0:0;
+  var newBal=cur+parseFloat(amount);
+
+  if(data&&data.length){
+    await sbFetch('players?id=eq.'+encodeURIComponent(addr),'PATCH',{balance:newBal});
+  } else {
+    await sbFetch('players','POST',{id:addr,balance:newBal});
+  }
+  // حدّث حالة الإيداع
+  await sbFetch('deposits?id=eq.'+depId,'PATCH',{status:'approved'});
+  toast('✅ تمت الموافقة — أضيف '+parseFloat(amount).toFixed(2)+' TON');
+  showStatus('dep-status','تمت الموافقة وإضافة الرصيد للاعب!');
+  await loadAll();
+}
+
+async function rejectDeposit(depId){
+  await sbFetch('deposits?id=eq.'+depId,'PATCH',{status:'rejected'});
+  toast('❌ تم رفض الإيداع');
+  await loadDeposits();
+}
+
+async function manualDeposit(){
+  var addr=document.getElementById('dep-addr-inp').value.trim();
+  var amt=parseFloat(document.getElementById('dep-amt-inp').value)||0;
+  if(!addr||addr.length<10){toast('أدخل عنوان اللاعب');return;}
+  if(amt<=0){toast('أدخل مبلغاً صحيحاً');return;}
+
+  var data=await sbFetch('players?id=eq.'+encodeURIComponent(addr)+'&select=balance');
+  var cur=data&&data.length?parseFloat(data[0].balance)||0:0;
+  var newBal=cur+amt;
+
+  if(data&&data.length){
+    await sbFetch('players?id=eq.'+encodeURIComponent(addr),'PATCH',{balance:newBal});
+  } else {
+    await sbFetch('players','POST',{id:addr,balance:newBal});
+  }
+  document.getElementById('dep-addr-inp').value='';
+  document.getElementById('dep-amt-inp').value='';
+  showStatus('dep-manual-status','✅ تمت الإضافة! الرصيد الجديد: '+newBal.toFixed(2)+' TON');
+  toast('✅ أضيف '+amt.toFixed(2)+' TON للاعب');
+  await loadAll();
+}
+
+// ── PLAYERS ──
+async function loadPlayers(){
+  var data=await sbFetch('players?select=id,balance&order=balance.desc');
+  if(!Array.isArray(data))data=[];
+
+  var totalTon=data.reduce(function(s,p){return s+parseFloat(p.balance||0);},0);
+  document.getElementById('stat-players').textContent=data.length;
+  document.getElementById('stat-total').textContent=totalTon.toFixed(2);
+  document.getElementById('player-count').textContent=data.length+' لاعب';
+
+  if(!data.length){
+    document.getElementById('players-list').innerHTML='<div class="empty">لا يوجد لاعبون بعد</div>';
+    return;
+  }
+  document.getElementById('players-list').innerHTML=data.map(function(p){
+    var short=p.id.slice(0,8)+'...'+p.id.slice(-4);
+    var bal=parseFloat(p.balance)||0;
+    var balColor=bal>10?'var(--green)':bal>0?'#fff':'var(--red)';
+    return '<div class="player-row">'+
+      '<div><div class="player-addr">'+short+'</div></div>'+
+      '<div class="player-bal" style="color:'+balColor+'">'+bal.toFixed(2)+' TON</div>'+
+      '<div style="display:flex;align-items:center;gap:4px">'+
+        '<input class="bal-inp" id="bi-'+p.id.slice(-6)+'" type="number" value="10" min="0.1" step="0.1">'+
+        '<button class="pb pb-add" onclick="adjustBal(\''+p.id+'\',1)">+</button>'+
+        '<button class="pb pb-rem" onclick="adjustBal(\''+p.id+'\',-1)">−</button>'+
+      '</div>'+
+    '</div>';
+  }).join('');
+}
+
+async function adjustBal(addr,dir){
+  var key='bi-'+addr.slice(-6);
+  var el=document.getElementById(key);
+  var amt=parseFloat(el?el.value:10)||10;
+  var data=await sbFetch('players?id=eq.'+encodeURIComponent(addr)+'&select=balance');
+  if(!data||!data.length)return;
+  var newBal=Math.max(0,parseFloat(data[0].balance||0)+(amt*dir));
+  await sbFetch('players?id=eq.'+encodeURIComponent(addr),'PATCH',{balance:newBal});
+  showStatus('bal-status',(dir>0?'➕ أضيف ':'➖ خُصم ')+amt.toFixed(2)+' TON — الرصيد الجديد: '+newBal.toFixed(2));
+  await loadPlayers();
+}
+
+function updateStats(){
+  var pending=allDeposits.filter(function(d){return d.status==='pending';}).length;
+  document.getElementById('stat-pending').textContent=pending;
+}
+
+// ── ROULETTE ──
+var RNUMS=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
+var RRED=[1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
+function rColor(n){return n===0?'green':(RRED.indexOf(n)>=0?'red':'black');}
+
+function buildRLNums(){
+  var g=document.getElementById('rl-nums');g.innerHTML='';
+  for(var n=0;n<=36;n++){
+    var c=rColor(n);
+    var bg=c==='green'?'#15803d':c==='red'?'#991b1b':'#111';
+    var btn=document.createElement('button');
+    btn.className='rn';btn.textContent=n;btn.id='rn-'+n;
+    btn.style.background=bg;btn.style.borderColor=bg==='#111'?'#333':bg;
+    btn.onclick=(function(nn){return function(){selectRL(nn);};})(n);
+    g.appendChild(btn);
+  }
+}
+
+function selectRL(n){
+  if(selectedRL>=0){var old=document.getElementById('rn-'+selectedRL);if(old)old.classList.remove('active');}
+  selectedRL=n;var btn=document.getElementById('rn-'+n);if(btn)btn.classList.add('active');
+  var c=rColor(n);
+  document.getElementById('rp-num').textContent=n;
+  document.getElementById('rp-num').style.color=c==='red'?'#ef4444':c==='black'?'#aaa':'#22c55e';
+  document.getElementById('rp-color').textContent=c==='red'?'🔴 أحمر':c==='black'?'⚫ أسود':'🟢 أخضر 0';
+  document.getElementById('rp-color').style.color=c==='red'?'#ef4444':c==='black'?'#aaa':'#22c55e';
+}
+
+function pickRandom(){selectRL(Math.floor(Math.random()*37));}
+
+async function applyRL(){
+  if(selectedRL<0){toast('اختر رقماً أولاً');return;}
+  await sbFetch('game_control?id=eq.main','PATCH',{rl_force_num:selectedRL});
+  showStatus('rl-status','✅ تم! الدوران القادم سيقع على '+selectedRL+' ('+rColor(selectedRL)+')');
+  toast('🎰 تم تطبيق الروليت: '+selectedRL);
+}
+
+// ── CRASH ──
+function setCrash(m){
+  ['co-0','co-1','co-2','co-3'].forEach(function(id){document.getElementById(id).classList.remove('active');});
+  var map={explode:'co-0',low:'co-1',med:'co-2',high:'co-3'};
+  if(map[m])document.getElementById(map[m]).classList.add('active');
+  var vals={explode:0.8,low:1.3,med:5,high:50};
+  document.getElementById('crash-val').value=vals[m]||'';
+}
+
+async function applyCrash(){
+  var val=parseFloat(document.getElementById('crash-val').value);
+  if(!val||val<0.5){toast('أدخل قيمة صحيحة');return;}
+  await sbFetch('game_control?id=eq.main','PATCH',{crash_force:val});
+  showStatus('crash-status','✅ تم! اللعبة القادمة ستنهار عند: '+val.toFixed(2)+'x');
+  toast('🚀 تم تطبيق Crash: '+val.toFixed(2)+'x');
+}
+
+function showStatus(id,msg){
+  var s=document.getElementById(id);
+  s.style.display='block';s.textContent=msg;
+  clearTimeout(s._t);s._t=setTimeout(function(){s.style.display='none';},4000);
+}
+function toast(msg){
+  var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(t._x);t._x=setTimeout(function(){t.classList.remove('show');},3000);
+}
+</script>
+</body>
+</html>

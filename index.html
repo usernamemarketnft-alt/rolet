@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TON Games</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#000;color:#fff;font-family:'Syne',sans-serif;min-height:100vh;padding:1rem}
+.top{display:flex;align-items:center;justify-content:space-between;max-width:960px;margin:0 auto .8rem}
+.back{display:inline-flex;align-items:center;gap:5px;background:#0a0a0a;border:1px solid #222;color:#555;padding:5px 11px;border-radius:6px;font-size:.72rem;font-weight:700;text-decoration:none}
+.back:hover{border-color:#3e9fe8;color:#3e9fe8}
+.wbar{max-width:960px;margin:0 auto .8rem;background:#0f0f0f;border:1px solid #1a1a1a;border-radius:10px;padding:.8rem 1rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.6rem}
+.wbal{font-family:'Space Mono',monospace;font-size:.9rem;font-weight:700;color:#a855f7}
+.waddr-short{font-family:'Space Mono',monospace;font-size:.62rem;color:#22c55e}
+.wbtns{display:flex;gap:6px;flex-wrap:wrap}
+.wb{padding:6px 14px;border:none;border-radius:6px;font-family:'Syne',sans-serif;font-weight:700;font-size:.72rem;cursor:pointer}
+.wb-dep{background:#3e9fe8;color:#fff}.wb-dep:hover{background:#2d8fd6}
+.wb-wit{background:#0a0a0a;border:1px solid #222;color:#555}.wb-wit:hover{border-color:#a855f7;color:#a855f7}
+.wb-conn{background:#22c55e;color:#000}.wb-conn:hover{background:#16a34a}
+.wb-disc{background:#0a0a0a;border:1px solid #333;color:#ef4444}
+.games{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:960px;margin:0 auto}
+@media(max-width:640px){.games{grid-template-columns:1fr}}
+.box{background:#0f0f0f;border:1px solid #1a1a1a;border-radius:12px;overflow:hidden}
+.hist{display:flex;gap:3px;padding:.4rem .8rem;border-bottom:1px solid #1a1a1a;flex-wrap:wrap;min-height:26px;align-items:center}
+.hi{font-family:'Space Mono',monospace;font-size:.54rem;padding:1px 5px;border-radius:3px;font-weight:700}
+.ctrl{padding:.8rem}
+.row{display:flex;gap:6px;margin-bottom:.6rem}
+.iw{flex:1;background:#0a0a0a;border:1px solid #1e1e1e;border-radius:6px;padding:6px 8px}
+.il{font-size:.5rem;color:#444;margin-bottom:2px}
+.inp{width:100%;background:transparent;border:none;color:#fff;font-family:'Space Mono',monospace;font-size:.8rem;font-weight:700;outline:none}
+.btns{display:flex;gap:6px}
+.b-bet{flex:1;padding:9px;border:none;border-radius:6px;font-family:'Syne',sans-serif;font-weight:800;font-size:.76rem;cursor:pointer;background:#a855f7;color:#fff}
+.b-cash{flex:1;padding:9px;border:none;border-radius:6px;font-family:'Syne',sans-serif;font-weight:800;font-size:.76rem;cursor:pointer;background:#22c55e;color:#000;display:none}
+.btxt{font-family:'Space Mono',monospace;font-size:.66rem;color:#a855f7;text-align:center;margin-top:.4rem;min-height:15px}
+.rl-area{background:radial-gradient(ellipse at 50% 70%,#071407,#000);padding:.8rem 0;display:flex;flex-direction:column;align-items:center;gap:6px}
+.rl-res{font-family:'Space Mono',monospace;font-size:.95rem;font-weight:700;color:#fff;min-height:20px;text-align:center}
+.rl-wheel-wrap{position:relative;width:220px;height:220px}
+.rh{display:flex;gap:3px;padding:.4rem .8rem;border-bottom:1px solid #1a1a1a;flex-wrap:wrap;min-height:26px;align-items:center}
+.ri{width:19px;height:19px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.48rem;font-family:'Space Mono',monospace;font-weight:700;color:#fff;border:1px solid #333;flex-shrink:0}
+.rc{padding:.8rem}
+.bet-tabs{display:flex;gap:4px;margin-bottom:.6rem}
+.btab{flex:1;padding:6px 4px;border-radius:6px;border:1px solid #222;background:#0a0a0a;color:#555;font-family:'Syne',sans-serif;font-weight:700;font-size:.68rem;cursor:pointer;text-align:center;transition:all .15s}
+.btab.active{border-color:#a855f7;color:#a855f7;background:rgba(168,85,247,.08)}
+.chs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-bottom:.6rem}
+.ch{padding:7px 3px;border-radius:6px;border:2px solid transparent;font-family:'Syne',sans-serif;font-weight:800;font-size:.7rem;cursor:pointer;text-align:center;color:#fff;transition:all .15s}
+.ch.sel{border-color:#fff;box-shadow:0 0 8px rgba(255,255,255,.1)}
+.num-bet-wrap{display:none;margin-bottom:.6rem}
+.num-bet-wrap.show{display:block}
+.num-inp{width:100%;background:#0a0a0a;border:1px solid #222;color:#fff;padding:8px 10px;border-radius:6px;font-family:'Space Mono',monospace;font-size:.85rem;font-weight:700;outline:none;text-align:center}
+.num-hint{font-size:.62rem;color:#555;text-align:center;margin-top:.3rem}
+.b-spin{width:100%;background:linear-gradient(135deg,#14532d,#16a34a);color:#fff;border:none;padding:9px;border-radius:6px;font-family:'Syne',sans-serif;font-weight:800;font-size:.76rem;cursor:pointer}
+.b-spin:disabled{opacity:.4;cursor:not-allowed}
+.rtxt{font-family:'Space Mono',monospace;font-size:.66rem;color:#22c55e;text-align:center;margin-top:.4rem;min-height:15px}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);backdrop-filter:blur(10px);z-index:100;align-items:center;justify-content:center;padding:1rem}
+.overlay.open{display:flex}
+.mbox{background:#0f0f0f;border:1px solid #222;border-radius:12px;padding:1.4rem;width:100%;max-width:320px;position:relative}
+.mbox h3{font-size:.9rem;font-weight:800;margin-bottom:.3rem}
+.mbox p{font-size:.7rem;color:#555;margin-bottom:1rem;line-height:1.6}
+.mclose{position:absolute;top:.7rem;left:.7rem;background:#111;border:1px solid #222;color:#555;width:24px;height:24px;border-radius:5px;cursor:pointer;font-size:.7rem;display:flex;align-items:center;justify-content:center}
+.m-inp{width:100%;background:#0a0a0a;border:1px solid #222;color:#fff;padding:9px 11px;border-radius:7px;font-family:'Space Mono',monospace;font-size:.78rem;outline:none;margin-bottom:.7rem}
+.m-btn{width:100%;padding:10px;border:none;border-radius:7px;font-family:'Syne',sans-serif;font-weight:800;font-size:.82rem;cursor:pointer;margin-bottom:.4rem}
+.m-ton{background:#3e9fe8;color:#fff}.m-ton:hover{background:#2d8fd6}
+.m-grn{background:#22c55e;color:#000}.m-grn:hover{background:#16a34a}
+.m-note{font-size:.62rem;color:#444;text-align:center;line-height:1.5}
+.toast{position:fixed;bottom:1.2rem;left:50%;transform:translateX(-50%) translateY(8px);background:#111;border:1px solid #222;color:#fff;padding:7px 15px;border-radius:6px;font-size:.7rem;font-weight:700;opacity:0;z-index:999;transition:all .2s;white-space:nowrap;font-family:'Syne',sans-serif}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <a href="index.html" class="back">&#8592; Market</a>
+  <span style="font-family:'Space Mono',monospace;font-size:.75rem;color:#333">TON Games</span>
+</div>
+
+<div class="wbar">
+  <div>
+    <div style="font-size:.55rem;color:#444;margin-bottom:2px">BALANCE</div>
+    <div class="wbal"><span id="main-bal">0.00</span> TON</div>
+  </div>
+  <div id="addr-wrap" style="display:none">
+    <div style="font-size:.55rem;color:#444;margin-bottom:2px">WALLET</div>
+    <div class="waddr-short" id="addr-short"></div>
+  </div>
+  <div class="wbtns">
+    <button class="wb wb-conn" id="conn-btn" onclick="openConnectModal()">Connect Wallet</button>
+    <button class="wb wb-dep" id="dep-btn" style="display:none" onclick="openDepositModal()">+ Deposit</button>
+    <button class="wb wb-wit" id="wit-btn" style="display:none" onclick="openWithdrawModal()">Withdraw</button>
+  </div>
+</div>
+
+<div class="games">
+<div class="box">
+  <canvas id="cc" width="440" height="280" style="width:100%;height:280px;display:block"></canvas>
+  <div class="hist" id="ch"></div>
+  <div class="ctrl">
+    <div style="font-size:.78rem;font-weight:800;margin-bottom:.65rem">&#128640; Crash</div>
+    <div class="row">
+      <div class="iw"><div class="il">Balance</div><div class="inp" id="cbal">0.00</div></div>
+      <div class="iw"><div class="il">Bet TON</div><input class="inp" id="cbet" type="number" value="1" min="0.1" step="0.1"></div>
+      <div class="iw"><div class="il">Auto x</div><input class="inp" id="cauto" type="number" value="0" step="0.1" min="0"></div>
+    </div>
+    <div class="btns">
+      <button class="b-bet" id="bbuy" onclick="cBet()">&#128640; Bet</button>
+      <button class="b-cash" id="bcash" onclick="cCash()">&#128181; Cash <span id="cmul">1.00x</span></button>
+    </div>
+    <div class="btxt" id="cprofit"></div>
+  </div>
+</div>
+
+<div class="box">
+  <div class="rl-area">
+    <div class="rl-res" id="rres">Spin to play!</div>
+    <div class="rl-wheel-wrap">
+      <div style="position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:14px solid #fff;z-index:10;filter:drop-shadow(0 0 3px rgba(255,255,255,.4))"></div>
+      <div style="position:absolute;inset:-5px;border-radius:50%;background:linear-gradient(135deg,#7c2d12,#c2410c,#7c2d12);border:2px solid #ca8a04;box-shadow:0 0 18px rgba(34,197,94,.12)"></div>
+      <canvas id="rl-canvas" width="220" height="220" style="position:absolute;inset:0;border-radius:50%"></canvas>
+      <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#444,#111);border:2px solid #333;display:flex;align-items:center;justify-content:center;font-family:Space Mono,monospace;font-size:.52rem;color:#3e9fe8;font-weight:700;z-index:5">TON</div>
+      <div id="rl-ball" style="position:absolute;width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#aaa);box-shadow:0 1px 4px rgba(0,0,0,.6);top:50%;left:50%;z-index:6;pointer-events:none"></div>
+    </div>
+  </div>
+  <div class="rh" id="rh"></div>
+  <div class="rc">
+    <div style="font-size:.78rem;font-weight:800;margin-bottom:.65rem">&#127922; Roulette</div>
+    <div class="bet-tabs">
+      <div class="btab active" id="bt-color" onclick="setBetType('color')">Color</div>
+      <div class="btab" id="bt-num" onclick="setBetType('num')">Number 35x</div>
+    </div>
+    <div class="chs" id="color-bets">
+      <div class="ch sel" id="chR" style="background:#991b1b" onclick="setC('red')">Red<br><small style="font-weight:400;font-size:.58rem">2x</small></div>
+      <div class="ch" id="chB" style="background:#111;border-color:#333" onclick="setC('black')">Black<br><small style="font-weight:400;font-size:.58rem">2x</small></div>
+      <div class="ch" id="chG" style="background:#14532d" onclick="setC('green')">0<br><small style="font-weight:400;font-size:.58rem">14x</small></div>
+    </div>
+    <div class="num-bet-wrap" id="num-bet-wrap">
+      <input class="num-inp" id="bet-num" type="number" min="0" max="36" value="7" placeholder="0-36">
+      <div class="num-hint">Pick any number 0-36 • Pays 35x</div>
+    </div>
+    <div class="row">
+      <div class="iw"><div class="il">Balance</div><div class="inp" id="rbal">0.00</div></div>
+      <div class="iw"><div class="il">Bet TON</div><input class="inp" id="rbet" type="number" value="1" min="0.1" step="0.1"></div>
+    </div>
+    <button class="b-spin" id="bspin" onclick="rSpin()">&#127922; Spin</button>
+    <div class="rtxt" id="rprofit"></div>
+  </div>
+</div>
+</div>
+
+<!-- CONNECT MODAL -->
+<div class="overlay" id="m-conn">
+  <div class="mbox">
+    <button class="mclose" onclick="closeModal('m-conn')">X</button>
+    <h3>&#128279; Connect Wallet</h3>
+    <p>Enter your TON wallet address</p>
+    <input class="m-inp" id="conn-addr" type="text" placeholder="UQ... your TON address">
+    <button class="m-btn m-grn" onclick="doConnect()">Connect</button>
+    <div class="m-note">Saved securely on your device</div>
+  </div>
+</div>
+
+<!-- DEPOSIT MODAL -->
+<div class="overlay" id="m-dep">
+  <div class="mbox">
+    <button class="mclose" onclick="closeModal('m-dep')">X</button>
+    <h3>&#128142; Deposit TON</h3>
+    <p>Send TON to this address. Balance updated within minutes after confirmation.</p>
+    <div style="background:#0a0a0a;border:1px solid #222;border-radius:7px;padding:10px;margin-bottom:.8rem;text-align:center">
+      <div style="font-size:.55rem;color:#555;margin-bottom:4px">SEND TO</div>
+      <div style="font-family:'Space Mono',monospace;font-size:.58rem;color:#3e9fe8;word-break:break-all;line-height:1.5">UQARdBg6vWnGm-OjEJ8uXwsQBm0KfIgVsRiakc0t0_r0HEba</div>
+    </div>
+    <input class="m-inp" id="dep-amt" type="number" placeholder="Amount (TON)" min="0.1" step="0.1">
+    <button class="m-btn m-ton" onclick="doDeposit()">Open Tonkeeper</button>
+    <div class="m-note">Balance updated by admin after payment<br>Support: @NexTradex1_bot</div>
+  </div>
+</div>
+
+<!-- WITHDRAW MODAL -->
+<div class="overlay" id="m-wit">
+  <div class="mbox">
+    <button class="mclose" onclick="closeModal('m-wit')">X</button>
+    <h3>&#128184; Withdraw TON</h3>
+    <p>Request withdrawal. Admin sends TON to your wallet within 24 hours.</p>
+    <input class="m-inp" id="wit-amt" type="number" placeholder="Amount (TON)" min="0.1" step="0.1">
+    <input class="m-inp" id="wit-addr" type="text" placeholder="Your TON address UQ...">
+    <button class="m-btn m-grn" onclick="doWithdraw()">Request Withdrawal</button>
+    <div class="m-note">Support: @NexTradex1_bot</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var SUPABASE_URL = 'https://gjwgxuxbkadsnwmoxdjj.supabase.co';
+var SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imdqd2d4dXhia2Fkc253bW94ZGpqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg0MjAzODcsImV4cCI6MjA5Mzk5NjM4N30.BLy2TRplbdIz_qF8KjoepnNa47E-0Byagtw4jqR89K8';
+var OWNER = 'UQARdBg6vWnGm-OjEJ8uXwsQBm0KfIgVsRiakc0t0_r0HEba';
+
+var userAddr = localStorage.getItem('ton_addr') || '';
+var userBal = 0;
+
+async function sbFetch(path, method, body){
+  var opts = {method: method||'GET', headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json','Prefer':'return=representation'}};
+  if(body) opts.body = JSON.stringify(body);
+  var r = await fetch(SUPABASE_URL+'/rest/v1/'+path, opts);
+  return r.json();
+}
+
+async function loadBalance(){
+  if(!userAddr) return;
+  var data = await sbFetch('players?id=eq.'+encodeURIComponent(userAddr)+'&select=balance');
+  if(data && data.length > 0){
+    userBal = parseFloat(data[0].balance) || 0;
+  } else {
+    await sbFetch('players', 'POST', {id: userAddr, balance: 0});
+    userBal = 0;
+  }
+  refreshUI();
+}
+
+async function saveBalance(){
+  await sbFetch('players?id=eq.'+encodeURIComponent(userAddr), 'PATCH', {balance: userBal});
+  refreshUI();
+}
+
+async function getGameControl(){
+  var data = await sbFetch('game_control?id=eq.main&select=rl_force_num,crash_force');
+  if(data && data.length > 0) return data[0];
+  return {rl_force_num: -1, crash_force: -1};
+}
+
+async function clearControl(field){
+  var upd = {};
+  upd[field] = -1;
+  await sbFetch('game_control?id=eq.main', 'PATCH', upd);
+}
+
+function refreshUI(){
+  document.getElementById('main-bal').textContent = userBal.toFixed(2);
+  document.getElementById('cbal').textContent = userBal.toFixed(2);
+  document.getElementById('rbal').textContent = userBal.toFixed(2);
+  if(userAddr){
+    document.getElementById('addr-wrap').style.display = 'block';
+    document.getElementById('addr-short').textContent = userAddr.slice(0,6)+'...'+userAddr.slice(-4);
+    document.getElementById('conn-btn').textContent = 'Disconnect';
+    document.getElementById('conn-btn').className = 'wb wb-disc';
+    document.getElementById('conn-btn').onclick = doDisconnect;
+    document.getElementById('dep-btn').style.display = 'block';
+    document.getElementById('wit-btn').style.display = 'block';
+  } else {
+    document.getElementById('addr-wrap').style.display = 'none';
+    document.getElementById('conn-btn').textContent = 'Connect Wallet';
+    document.getElementById('conn-btn').className = 'wb wb-conn';
+    document.getElementById('conn-btn').onclick = openConnectModal;
+    document.getElementById('dep-btn').style.display = 'none';
+    document.getElementById('wit-btn').style.display = 'none';
+  }
+}
+
+function openConnectModal(){document.getElementById('m-conn').classList.add('open');}
+function openDepositModal(){document.getElementById('m-dep').classList.add('open');}
+function openWithdrawModal(){if(!userAddr){openConnectModal();return;}document.getElementById('wit-addr').value=userAddr;document.getElementById('m-wit').classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+
+async function doConnect(){
+  var a = document.getElementById('conn-addr').value.trim();
+  if(!a||a.length<10){toast('Enter valid address');return;}
+  userAddr=a;localStorage.setItem('ton_addr',a);
+  closeModal('m-conn');await loadBalance();toast('Wallet connected!');
+}
+function doDisconnect(){userAddr='';userBal=0;localStorage.removeItem('ton_addr');refreshUI();toast('Disconnected');}
+
+async function doDeposit(){
+  var amt=parseFloat(document.getElementById("dep-amt").value)||0;
+  if(amt<=0){toast("Enter amount");return;}
+  if(!userAddr){toast("Connect wallet first!");return;}
+  var nano=Math.floor(amt*1e9);
+  var msg=encodeURIComponent("Deposit "+amt+" TON | "+userAddr);
+  window.open("https://app.tonkeeper.com/transfer/"+OWNER+"?amount="+nano+"\&text="+msg,"_blank");
+  try{
+    await sbFetch("deposits","POST",{player_addr:userAddr,amount:amt,status:"pending"});
+    toast("✅ تم إرسال طلب الإيداع! انتظر موافقة الأدمن");
+  }catch(e){
+    toast("تم فتح Tonkeeper — راسل @NexTradex1_bot بعد الدفع");
+  }
+  closeModal("m-dep");
+}
+
+function doWithdraw(){
+  var amt=parseFloat(document.getElementById('wit-amt').value)||0;
+  var addr=document.getElementById('wit-addr').value.trim();
+  if(amt<=0){toast('Enter amount');return;}
+  if(!addr||addr.length<10){toast('Enter wallet address');return;}
+  if(amt>userBal){toast('Insufficient balance');return;}
+  var msg='Withdrawal: '+amt+' TON to '+addr+' | from '+userAddr;
+  window.open('https://t.me/NexTradex1_bot?text='+encodeURIComponent(msg),'_blank');
+  closeModal('m-wit');toast('Request sent! Check @NexTradex1_bot');
+}
+
+// Poll for balance updates every 5 seconds
+setInterval(async function(){
+  if(userAddr) await loadBalance();
+}, 5000);
+
+if(userAddr) loadBalance();
+else refreshUI();
+
+// ─── CRASH ───────────────────────────────
+var CC=document.getElementById('cc'),CX=CC.getContext('2d'),CW=440,CH=280;
+var stars=[];for(var i=0;i<140;i++)stars.push({x:Math.random()*CW,y:Math.random()*CH,r:.2+Math.random()*1.3,t:Math.random()*6.28,s:.012+Math.random()*.02});
+var RTYPES=['star','bear','frog','cat','box'],curR=0;
+var cB=0,cM=1,cRun=false,cCashed=false,cEl=0,cAt=2;
+var cExp=false,cExpT=0,cPre=false,cPreT=0;
+var trl=[],rX=CW/2,rY=CH-60,rT=0,parts=[];
+
+function safeArc(ctx,x,y,r,s,e){if(r>0)ctx.arc(x,y,r,s,e);}
+
+function drawRocket(x,y,s,thrust){
+  var t=curR%RTYPES.length;CX.save();CX.translate(x,y);
+  if(thrust>0){
+    var fl=Math.max(2,20*s*thrust*(0.85+Math.random()*.3));
+    var g=CX.createLinearGradient(0,0,0,fl);
+    var cols=[[255,220,0],[100,200,255],[100,255,100],[255,150,200],[255,200,50]];
+    var c=cols[t];
+    g.addColorStop(0,'rgba('+c[0]+','+c[1]+','+c[2]+',1)');g.addColorStop(.5,'rgba(255,80,0,.7)');g.addColorStop(1,'rgba(255,0,0,0)');
+    CX.fillStyle=g;CX.beginPath();CX.moveTo(-4*s,2*s);CX.quadraticCurveTo(0,fl*.5,4*s,2*s);CX.quadraticCurveTo(1*s,fl*.8,0,fl);CX.quadraticCurveTo(-1*s,fl*.8,-4*s,2*s);CX.fill();
+  }
+  var bh=20*s;
+  var bc=['#fbbf24','#3b82f6','#16a34a','#0d9488','#d97706'];
+  CX.fillStyle=bc[t];CX.fillRect(-5*s,-bh,10*s,bh);
+  CX.fillStyle='rgba(0,0,0,.2)';for(var i=0;i<3;i++)CX.fillRect(-5*s,-bh+i*7*s,10*s,2*s);
+  var nc=['#fcd34d','#60a5fa','#4ade80','#2dd4bf','#fcd34d'];
+  CX.fillStyle=nc[t];CX.beginPath();CX.moveTo(-5*s,-bh);CX.quadraticCurveTo(0,-bh-12*s,5*s,-bh);CX.fill();
+  CX.fillStyle='rgba(150,220,255,.8)';CX.beginPath();safeArc(CX,0,-bh*.55,3*s,0,Math.PI*2);CX.fill();
+  CX.fillStyle='rgba(0,0,0,.3)';
+  CX.beginPath();CX.moveTo(-5*s,-2*s);CX.lineTo(-10*s,5*s);CX.lineTo(-5*s,-7*s);CX.fill();
+  CX.beginPath();CX.moveTo(5*s,-2*s);CX.lineTo(10*s,5*s);CX.lineTo(5*s,-7*s);CX.fill();
+  CX.restore();
+}
+
+function addPart(x,y,col,n){for(var i=0;i<n;i++){var a=Math.random()*6.28,sp=1.5+Math.random()*4;parts.push({x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,l:1,c:col,r:1.5+Math.random()*3});}}
+function drawParts(){parts=parts.filter(function(p){p.x+=p.vx;p.y+=p.vy;p.vy+=.12;p.l-=.022;if(p.l<=0)return false;CX.beginPath();safeArc(CX,p.x,p.y,Math.max(.1,p.r*p.l),0,6.28);CX.fillStyle=p.c.replace('1)',p.l+')');CX.fill();return true;});}
+function drawBG(){var bg=CX.createLinearGradient(0,0,0,CH);bg.addColorStop(0,'#00000f');bg.addColorStop(1,'#00001f');CX.fillStyle=bg;CX.fillRect(0,0,CW,CH);rT+=.016;stars.forEach(function(s){s.t+=s.s;var al=.25+Math.sin(s.t)*.35;CX.beginPath();safeArc(CX,s.x,s.y,Math.max(.1,s.r),0,6.28);CX.fillStyle='rgba(255,255,255,'+al+')';CX.fill();if(cRun){s.y+=.25;if(s.y>CH){s.y=0;s.x=Math.random()*CW;}}});}
+function drawTrl(){for(var i=1;i<trl.length;i++){var al=i/trl.length;CX.beginPath();CX.moveTo(trl[i-1].x,trl[i-1].y);CX.lineTo(trl[i].x,trl[i].y);CX.strokeStyle='rgba(168,85,247,'+al*.4+')';CX.lineWidth=al*2.5;CX.stroke();}}
+function drawMul(){var txt=cExp?'CRASH!':(cPre?'READY...':(cRun?cM.toFixed(2)+'x':'Place Bet'));var col=cExp?'#ef4444':(cM>=10?'#fbbf24':cM>=2?'#22c55e':'#a855f7');CX.save();CX.font='bold 38px Space Mono';CX.textAlign='center';CX.shadowColor=col;CX.shadowBlur=18;CX.fillStyle=col;CX.fillText(txt,CW/2,CH/2);CX.shadowBlur=0;if(cRun){CX.font='10px Syne';CX.fillStyle='#333';CX.fillText('tap Cash Out',CW/2,CH/2+16);}CX.restore();}
+function drawExpl(t){addPart(rX,rY,'rgba(255,150,0,1)',2);addPart(rX,rY,'rgba(255,220,0,1)',1);var r1=t*85;if(r1>0){CX.beginPath();safeArc(CX,rX,rY,r1,0,6.28);CX.strokeStyle='rgba(255,80,0,'+(Math.max(0,.6-t*.6))+')';CX.lineWidth=3;CX.stroke();}var r2=t*50;if(r2>0){CX.beginPath();safeArc(CX,rX,rY,r2,0,6.28);CX.strokeStyle='rgba(255,200,0,'+(Math.max(0,.8-t*.8))+')';CX.lineWidth=2;CX.stroke();}}
+
+async function pickAt(){
+  var ctrl = await getGameControl();
+  if(ctrl.crash_force > 0){await clearControl('crash_force');return Math.max(.5,ctrl.crash_force);}
+  var r=Math.random();
+  if(r<.05)return .5+Math.random()*.5;
+  if(r<.18)return 1.05+Math.random()*.95;
+  if(r<.50)return 2+Math.random()*8;
+  if(r<.82)return 10+Math.random()*40;
+  return 50+Math.random()*166;
+}
+
+function frame(){
+  CX.clearRect(0,0,CW,CH);drawBG();drawParts();
+  if(cPre){cPreT+=.04;var bob=Math.sin(cPreT*4)*2;drawRocket(CW/2,rY+bob,1,.15+Math.sin(cPreT*5)*.1);drawMul();requestAnimationFrame(frame);return;}
+  if(cExp){cExpT+=.022;drawTrl();drawExpl(cExpT);drawMul();if(cExpT<2.5)requestAnimationFrame(frame);else{cExp=false;idle();}return;}
+  if(!cRun){idle();return;}
+  cEl+=.016;cM=Math.pow(Math.E,.055*cEl);
+  document.getElementById('cmul').textContent=cM.toFixed(2)+'x';
+  rY=Math.max(30,CH-60-Math.max(0,cM-1)*8);rX=CW/2+Math.sin(cEl*.4)*5;
+  trl.push({x:rX,y:rY});if(trl.length>55)trl.shift();
+  if(Math.random()<.25)addPart(rX,rY+14,'rgba(255,150,0,1)',1);
+  drawTrl();drawRocket(rX,rY,1,1);drawMul();
+  var av=parseFloat(document.getElementById('cauto').value)||0;
+  if(av>1&&cM>=av&&!cCashed){cCash();return;}
+  if(cM>=cAt){doExp();return;}
+  requestAnimationFrame(frame);
+}
+function idle(){CX.clearRect(0,0,CW,CH);drawBG();drawParts();var bob=Math.sin(Date.now()*.002)*2.5;drawRocket(CW/2,CH-58+bob,1,.08+Math.sin(Date.now()*.003)*.05);drawMul();if(!cRun&&!cExp&&!cPre)requestAnimationFrame(idle);}
+idle();
+
+async function cBet(){
+  if(!userAddr){openConnectModal();toast('Connect wallet first!');return;}
+  if(cRun||cExp||cPre)return;
+  var bet=parseFloat(document.getElementById('cbet').value)||0;
+  if(bet<=0||bet>userBal){toast('Insufficient balance');return;}
+  cB=bet;userBal-=bet;await saveBalance();
+  cCashed=false;cM=1;cEl=0;
+  cAt=await pickAt();
+  trl=[];rY=CH-60;rX=CW/2;curR=Math.floor(Math.random()*RTYPES.length);
+  document.getElementById('bbuy').style.display='none';document.getElementById('bcash').style.display='block';document.getElementById('cprofit').textContent='';
+  cPre=true;cPreT=0;requestAnimationFrame(frame);
+  setTimeout(function(){cPre=false;if(cAt<1.02){cRun=false;cExp=true;cExpT=0;document.getElementById('bbuy').style.display='block';document.getElementById('bcash').style.display='none';addHist(1,false);toast('Exploded on launch!');}else cRun=true;},1600);
+}
+async function cCash(){
+  if(!cRun||cCashed)return;
+  cCashed=true;cRun=false;
+  var w=parseFloat((cB*cM).toFixed(4));userBal+=w;await saveBalance();
+  document.getElementById('cprofit').textContent='+'+w.toFixed(2)+' TON';
+  document.getElementById('bbuy').style.display='block';document.getElementById('bcash').style.display='none';
+  addHist(cM,true);addPart(rX,rY,'rgba(34,197,94,1)',12);toast('Won '+w.toFixed(2)+' TON!');idle();
+}
+function doExp(){cRun=false;cExp=true;cExpT=0;document.getElementById('bbuy').style.display='block';document.getElementById('bcash').style.display='none';addHist(cM,false);toast('Crashed at '+cM.toFixed(2)+'x!');}
+var HC=['#ef4444','#f97316','#eab308','#22c55e','#3b82f6','#8b5cf6','#ec4899','#06b6d4','#84cc16','#a855f7'];
+function addHist(m,w){var ch=window._ch||(window._ch=[]);ch.unshift({m:m,w:w});if(ch.length>10)ch.pop();document.getElementById('ch').innerHTML=ch.map(function(x,i){var c=HC[i%HC.length];return '<div class="hi" style="background:'+c+'18;color:'+c+';border:1px solid '+c+'30">'+x.m.toFixed(2)+'x</div>';}).join('');}
+
+// ─── ROULETTE ───────────────────────────
+var rlCanvas=document.getElementById('rl-canvas'),rlCtx=rlCanvas.getContext('2d');
+var rlChoice='red',rlBetType='color',rlSpinning=false,rlHist=[];
+var rlWheelDeg=0,rlBallAngle=0,rlBallDist=95;
+var RNUMS=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
+var RRED=[1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
+function rGetCol(n){return n===0?'#15803d':(RRED.indexOf(n)>=0?'#991b1b':'#111');}
+function rGetCol2(n){return n===0?'#22c55e':(RRED.indexOf(n)>=0?'#ef4444':'#333');}
+
+function drawWheelCanvas(deg){
+  var ctx=rlCtx,n=RNUMS.length,cx=110,cy=110,r=107,ri=34,arc=2*Math.PI/n,rot=deg*Math.PI/180;
+  ctx.clearRect(0,0,220,220);
+  for(var i=0;i<n;i++){
+    var a=rot+i*arc-Math.PI/2;
+    ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,a,a+arc);ctx.closePath();
+    ctx.fillStyle=rGetCol(RNUMS[i]);ctx.fill();
+    ctx.strokeStyle='rgba(0,0,0,.5)';ctx.lineWidth=.7;ctx.stroke();
+    ctx.save();ctx.translate(cx,cy);ctx.rotate(a+arc/2);
+    ctx.textAlign='right';ctx.fillStyle='#fff';ctx.font='bold 7px Space Mono';
+    ctx.shadowColor='#000';ctx.shadowBlur=2;ctx.fillText(RNUMS[i],r-9,2.5);ctx.restore();
+  }
+  for(var i=0;i<n;i++){var a=rot+i*arc-Math.PI/2;ctx.beginPath();ctx.moveTo(cx+Math.cos(a)*ri,cy+Math.sin(a)*ri);ctx.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r);ctx.strokeStyle='rgba(180,150,60,.2)';ctx.lineWidth=.8;ctx.stroke();}
+  for(var j=0;j<8;j++){ctx.save();ctx.translate(cx+Math.cos(rot+j*(Math.PI/4))*(r-14),cy+Math.sin(rot+j*(Math.PI/4))*(r-14));ctx.rotate(rot+j*(Math.PI/4));ctx.fillStyle=j%2===0?'#fde68a':'#e5e7eb';ctx.beginPath();ctx.moveTo(0,-3);ctx.lineTo(2.5,0);ctx.lineTo(0,3);ctx.lineTo(-2.5,0);ctx.closePath();ctx.fill();ctx.restore();}
+  var ig=ctx.createRadialGradient(cx-3,cy-3,0,cx,cy,ri+2);ig.addColorStop(0,'#2a2a2a');ig.addColorStop(1,'#080808');
+  ctx.beginPath();ctx.arc(cx,cy,ri,0,Math.PI*2);ctx.fillStyle=ig;ctx.fill();ctx.strokeStyle='rgba(200,160,0,.2)';ctx.lineWidth=1.2;ctx.stroke();
+  for(var k=0;k<8;k++){var sa=rot+k*(Math.PI/4);ctx.beginPath();ctx.moveTo(cx+Math.cos(sa)*8,cy+Math.sin(sa)*8);ctx.lineTo(cx+Math.cos(sa)*ri,cy+Math.sin(sa)*ri);ctx.strokeStyle='rgba(180,150,60,.15)';ctx.lineWidth=1;ctx.stroke();}
+}
+drawWheelCanvas(0);
+
+function updateBall(angle,dist){var rad=angle*Math.PI/180;var x=Math.cos(rad)*dist,y=Math.sin(rad)*dist;var b=document.getElementById('rl-ball');b.style.transform='translate(calc(-50% + '+x+'px), calc(-50% + '+y+'px))';}
+updateBall(0,95);
+
+function setBetType(t){rlBetType=t;document.getElementById('bt-color').classList.toggle('active',t==='color');document.getElementById('bt-num').classList.toggle('active',t==='num');document.getElementById('color-bets').style.display=t==='color'?'grid':'none';document.getElementById('num-bet-wrap').classList.toggle('show',t==='num');}
+function setC(c){rlChoice=c;document.getElementById('chR').classList.toggle('sel',c==='red');document.getElementById('chB').classList.toggle('sel',c==='black');document.getElementById('chG').classList.toggle('sel',c==='green');}
+
+async function rSpin(){
+  if(!userAddr){openConnectModal();toast('Connect wallet first!');return;}
+  if(rlSpinning)return;
+  var bet=parseFloat(document.getElementById('rbet').value)||0;
+  if(bet<=0||bet>userBal){toast('Insufficient balance');return;}
+  userBal-=bet;await saveBalance();
+  rlSpinning=true;document.getElementById('bspin').disabled=true;
+  document.getElementById('rres').textContent='...';document.getElementById('rres').style.color='#fff';
+  var ctrl = await getGameControl();
+  var rNum,rColor;
+  if(ctrl.rl_force_num >= 0){
+    rNum=ctrl.rl_force_num;
+    rColor=rNum===0?'green':(RRED.indexOf(rNum)>=0?'red':'black');
+    await clearControl('rl_force_num');
+  } else {
+    var r=Math.random();
+    if(r<.027){rColor='green';rNum=0;}
+    else if(r<.513){rColor='red';var reds=RNUMS.filter(function(n){return RRED.indexOf(n)>=0;});rNum=reds[Math.floor(Math.random()*reds.length)]||1;}
+    else{rColor='black';var blacks=RNUMS.filter(function(n){return n>0&&RRED.indexOf(n)<0;});rNum=blacks[Math.floor(Math.random()*blacks.length)]||2;}
+  }
+  var segDeg=360/RNUMS.length,idx=Math.max(0,RNUMS.indexOf(rNum));
+  var targetWheelDeg=rlWheelDeg+(360*6)-(idx*segDeg)+(Math.random()-.5)*segDeg*.4;
+  var finalBallAngle=rlBallAngle-(360*10)-(idx*segDeg+segDeg/2);
+  var finalBallDist=40;
+  var sW=rlWheelDeg,sB=rlBallAngle,sD=rlBallDist,dur=5500,t0=null;
+  function anim(ts){
+    if(!t0)t0=ts;var p=Math.min((ts-t0)/dur,1);
+    rlWheelDeg=sW+(targetWheelDeg-sW)*(1-Math.pow(1-p,3));
+    rlBallAngle=sB+(finalBallAngle-sB)*(p<.6?1-Math.pow(1-p/.6,2):1);
+    rlBallDist=p<.6?sD:sD+(finalBallDist-sD)*Math.pow((p-.6)/.4,1.5);
+    drawWheelCanvas(rlWheelDeg);updateBall(rlBallAngle,rlBallDist);
+    if(p<1){requestAnimationFrame(anim);}
+    else{
+      rlSpinning=false;rlBallDist=finalBallDist;document.getElementById('bspin').disabled=false;
+      var col=rColor==='red'?'#ef4444':rColor==='black'?'#aaa':'#22c55e';
+      document.getElementById('rres').style.color=col;
+      document.getElementById('rres').textContent=(rColor==='red'?'Red ':rColor==='black'?'Black ':'Green ')+rNum;
+      var won=false,win=0;
+      if(rlBetType==='color'){if(rColor===rlChoice){won=true;win=bet*(rColor==='green'?14:2);}}
+      else{var bn=parseInt(document.getElementById('bet-num').value)||0;if(rNum===bn){won=true;win=bet*35;}}
+      if(won){userBal+=win;saveBalance();document.getElementById('rprofit').textContent='+'+win.toFixed(2)+' TON';toast('Won '+win.toFixed(2)+' TON!');}
+      else{document.getElementById('rprofit').textContent='-'+bet+' TON';toast('Lost '+bet+' TON');}
+      rlHist.unshift(rColor);if(rlHist.length>14)rlHist.pop();
+      document.getElementById('rh').innerHTML=rlHist.map(function(x){var bg=x==='red'?'#991b1b':x==='black'?'#111':'#14532d';var l=x==='red'?'R':x==='black'?'B':'0';return '<div class="ri" style="background:'+bg+'">'+l+'</div>';}).join('');
+    }
+  }
+  requestAnimationFrame(anim);
+}
+
+function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._x);t._x=setTimeout(function(){t.classList.remove('show');},3000);}
+</script>
+</body>
+</html>
